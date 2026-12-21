@@ -3,7 +3,7 @@
 #include <cstrike>
 
 #define PLUGIN_NAME    "Simple GunGame"
-#define PLUGIN_VERSION "1.1.0"
+#define PLUGIN_VERSION "1.1.1"
 #define PLUGIN_AUTHOR  "ToRRent"
 
 #define TASK_RESPAWN  500
@@ -884,14 +884,20 @@ public Task_ShowTop()
 
 public FinishTheMap(winner)
 {
-    if(LibraryExists("csr", LibType_Library))
+    new bool:hasCsr = LibraryExists("csr", LibType_Library)
+
+    if(hasCsr)
     {
         SetCSRScores(winner)
         csr_custom_win()
     }
+
     ResetAllPlayers()
-    set_task(3.0, "Task_StopTheMatch")
-    set_task(10.0, "Task_RestoreCvars")
+
+    if(hasCsr)
+        set_cvar_float("mp_timelimit", 0.01)
+    else
+        set_task(3.0, "Task_StopTheMatch")
 }
 
 SetCSRScores(winner)
@@ -914,11 +920,6 @@ SetCSRScores(winner)
 public Task_StopTheMatch()
 {
     set_cvar_float("mp_timelimit", 0.01)
-}
-
-public Task_RestoreCvars()
-{
-    set_cvar_num("mp_timelimit", g_old_timelimit)
 }
 
 public OnWeaponDeploy(weaponEnt)
